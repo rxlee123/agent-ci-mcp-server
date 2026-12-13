@@ -10,7 +10,7 @@ A [Model Context Protocol](https://modelcontextprotocol.io) server with four off
 **Listed in the Official MCP Registry** as [`io.github.rxlee123/agent-ci-mcp-server`](https://registry.modelcontextprotocol.io/v0.1/servers?search=agent-ci-mcp) — install it in one command, no account, build step or API key:
 
 ```bash
-docker run -i --rm ghcr.io/rxlee123/agent-ci-mcp-server:1.0.0
+docker run -i --rm ghcr.io/rxlee123/agent-ci-mcp-server:1.0.2
 ```
 
 | Tool | What it does |
@@ -33,20 +33,20 @@ Deploy or inspect the server from its Glama listing, or try it without installin
 The published OCI image is the fastest path and is the artifact the Official MCP Registry resolves to:
 
 ```bash
-docker run -i --rm ghcr.io/rxlee123/agent-ci-mcp-server:1.0.0
+docker run -i --rm ghcr.io/rxlee123/agent-ci-mcp-server:1.0.2
 ```
 
 Requires Python 3.10+ for the source installs:
 
 ```bash
-pipx install git+https://github.com/rxlee123/agent-ci-mcp-server@v1.0.0
-# or: uvx --from git+https://github.com/rxlee123/agent-ci-mcp-server@v1.0.0 agent-ci-mcp
+pipx install git+https://github.com/rxlee123/agent-ci-mcp-server@v1.0.2
+# or: uvx --from git+https://github.com/rxlee123/agent-ci-mcp-server@v1.0.2 agent-ci-mcp
 ```
 
 Build the image yourself:
 
 ```bash
-docker build -t agent-ci-mcp https://github.com/rxlee123/agent-ci-mcp-server.git#v1.0.0
+docker build -t agent-ci-mcp https://github.com/rxlee123/agent-ci-mcp-server.git#v1.0.2
 docker run --rm -i agent-ci-mcp
 ```
 
@@ -61,7 +61,7 @@ Paste one of these blocks. Each one runs the published `ghcr.io` image, so there
   "mcpServers": {
     "agent-ci": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "ghcr.io/rxlee123/agent-ci-mcp-server:1.0.0"]
+      "args": ["run", "-i", "--rm", "ghcr.io/rxlee123/agent-ci-mcp-server:1.0.2"]
     }
   }
 }
@@ -74,7 +74,7 @@ Paste one of these blocks. Each one runs the published `ghcr.io` image, so there
   "mcpServers": {
     "agent-ci": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "ghcr.io/rxlee123/agent-ci-mcp-server:1.0.0"]
+      "args": ["run", "-i", "--rm", "ghcr.io/rxlee123/agent-ci-mcp-server:1.0.2"]
     }
   }
 }
@@ -88,13 +88,13 @@ Paste one of these blocks. Each one runs the published `ghcr.io` image, so there
     "agent-ci": {
       "type": "stdio",
       "command": "docker",
-      "args": ["run", "-i", "--rm", "ghcr.io/rxlee123/agent-ci-mcp-server:1.0.0"]
+      "args": ["run", "-i", "--rm", "ghcr.io/rxlee123/agent-ci-mcp-server:1.0.2"]
     }
   }
 }
 ```
 
-Windsurf uses the same `mcpServers` block as Claude Desktop in `~/.codeium/windsurf/mcp_config.json`. If you installed from source instead, swap `command`/`args` for `"command": "uvx"` and `"args": ["--from", "git+https://github.com/rxlee123/agent-ci-mcp-server@v1.0.0", "agent-ci-mcp"]`, or `"command": "agent-ci-mcp"` with `"args": []` for a `pipx` install.
+Windsurf uses the same `mcpServers` block as Claude Desktop in `~/.codeium/windsurf/mcp_config.json`. If you installed from source instead, swap `command`/`args` for `"command": "uvx"` and `"args": ["--from", "git+https://github.com/rxlee123/agent-ci-mcp-server@v1.0.2", "agent-ci-mcp"]`, or `"command": "agent-ci-mcp"` with `"args": []` for a `pipx` install.
 
 ## Examples
 
