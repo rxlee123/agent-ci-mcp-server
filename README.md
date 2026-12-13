@@ -2,9 +2,16 @@
 
 [![CI](https://github.com/rxlee123/agent-ci-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/rxlee123/agent-ci-mcp-server/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/rxlee123/agent-ci-mcp-server)](https://github.com/rxlee123/agent-ci-mcp-server/releases)
+[![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.rxlee123%2Fagent--ci--mcp--server-blue)](https://registry.modelcontextprotocol.io/v0.1/servers?search=agent-ci-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-A [Model Context Protocol](https://modelcontextprotocol.io) server with four offline CI checks for AI agents. It has no third-party dependencies and makes no network calls. The same input always gives the same output, so you can use it in CI or ask Claude, Cursor or Windsurf to run it during a chat.
+A [Model Context Protocol](https://modelcontextprotocol.io) server with four offline CI checks for AI agents. It has no third-party dependencies and makes no network calls. The same input always gives the same output, so you can use it in CI or ask Claude, Cursor or VS Code to run it during a chat.
+
+**Listed in the Official MCP Registry** as [`io.github.rxlee123/agent-ci-mcp-server`](https://registry.modelcontextprotocol.io/v0.1/servers?search=agent-ci-mcp) — install it in one command, no account, build step or API key:
+
+```bash
+docker run -i --rm ghcr.io/rxlee123/agent-ci-mcp-server:1.0.0
+```
 
 | Tool | What it does |
 | --- | --- |
@@ -17,14 +24,20 @@ All tools are read-only and idempotent. You pass the data inline as JSON argumen
 
 ## Install
 
-Requires Python 3.10+.
+The published OCI image is the fastest path and is the artifact the Official MCP Registry resolves to:
+
+```bash
+docker run -i --rm ghcr.io/rxlee123/agent-ci-mcp-server:1.0.0
+```
+
+Requires Python 3.10+ for the source installs:
 
 ```bash
 pipx install git+https://github.com/rxlee123/agent-ci-mcp-server@v1.0.0
 # or: uvx --from git+https://github.com/rxlee123/agent-ci-mcp-server@v1.0.0 agent-ci-mcp
 ```
 
-Docker:
+Build the image yourself:
 
 ```bash
 docker build -t agent-ci-mcp https://github.com/rxlee123/agent-ci-mcp-server.git#v1.0.0
@@ -33,14 +46,16 @@ docker run --rm -i agent-ci-mcp
 
 ## Client setup
 
+Paste one of these blocks. Each one runs the published `ghcr.io` image, so there is nothing to install.
+
 **Claude Desktop**: `claude_desktop_config.json`
 
 ```json
 {
   "mcpServers": {
     "agent-ci": {
-      "command": "uvx",
-      "args": ["--from", "git+https://github.com/rxlee123/agent-ci-mcp-server@v1.0.0", "agent-ci-mcp"]
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "ghcr.io/rxlee123/agent-ci-mcp-server:1.0.0"]
     }
   }
 }
@@ -52,14 +67,28 @@ docker run --rm -i agent-ci-mcp
 {
   "mcpServers": {
     "agent-ci": {
-      "command": "uvx",
-      "args": ["--from", "git+https://github.com/rxlee123/agent-ci-mcp-server@v1.0.0", "agent-ci-mcp"]
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "ghcr.io/rxlee123/agent-ci-mcp-server:1.0.0"]
     }
   }
 }
 ```
 
-If you installed with `pipx`, use `"command": "agent-ci-mcp"` and `"args": []`. Windsurf uses the same `mcpServers` block in `~/.codeium/windsurf/mcp_config.json`.
+**VS Code** (GitHub Copilot agent mode): `.vscode/mcp.json` or a workspace `.mcp.json`
+
+```json
+{
+  "servers": {
+    "agent-ci": {
+      "type": "stdio",
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "ghcr.io/rxlee123/agent-ci-mcp-server:1.0.0"]
+    }
+  }
+}
+```
+
+Windsurf uses the same `mcpServers` block as Claude Desktop in `~/.codeium/windsurf/mcp_config.json`. If you installed from source instead, swap `command`/`args` for `"command": "uvx"` and `"args": ["--from", "git+https://github.com/rxlee123/agent-ci-mcp-server@v1.0.0", "agent-ci-mcp"]`, or `"command": "agent-ci-mcp"` with `"args": []` for a `pipx` install.
 
 ## Examples
 
@@ -98,9 +127,26 @@ python3 -m pytest -q
 
 ## Links and disclosure
 
-RannyX maintains this free, MIT-licensed server and sells the optional kits below. No purchase, account or API key is required. You can also try [RannyX's free browser tools](https://rxlee123.github.io/).
+RannyX maintains this free, MIT-licensed server and sells the optional kits below. No purchase, account or API key is required to use the server.
 
-The [AI Agent & MCP Engineering Suite ($39)](https://rxlee3.gumroad.com/l/qklfjg) includes all five kits. Individual kits on Gumroad:
+**Try the checks in your browser first.** Seven interactive tools run these same checks client-side — no install, no signup, no CDN, no network calls, and they work offline:
+
+- [Agent eval diff](https://rxlee123.github.io/tools/agent-eval-diff.html)
+- [RAG eval sandbox](https://rxlee123.github.io/tools/rag-eval-sandbox.html)
+- [LLM cost calculator](https://rxlee123.github.io/tools/llm-cost-calculator.html)
+- [Agent trace waterfall](https://rxlee123.github.io/tools/agent-trace-waterfall.html)
+- [MCP schema linter](https://rxlee123.github.io/tools/mcp-schema-linter.html)
+- [MCP migration diff](https://rxlee123.github.io/tools/mcp-migration-diff.html)
+- [Prompt diff sandbox](https://rxlee123.github.io/tools/prompt-diff-sandbox.html)
+
+All seven, plus the purchase-free guides, are indexed at **[rxlee123.github.io/tools](https://rxlee123.github.io/tools/)**.
+
+Optional kits on Gumroad:
+
+- **[MCP Guard & Eval ($15)](https://rxlee3.gumroad.com/l/qbytca)** — manifest linter config, breaking-drift baselines and a CI gate for MCP servers.
+- **[AI Agent & MCP Engineering Suite ($39)](https://rxlee3.gumroad.com/l/qklfjg)** — all five kits in one bundle.
+
+Individual kits:
 
 - Agent regression testing: [AgentEval CI](https://rxlee3.gumroad.com/l/zslfej)
 - Cost analysis: [LLM Cost & Retry-Storm Profiler](https://rxlee3.gumroad.com/l/qnrdk)
