@@ -4,6 +4,8 @@
 [![Release](https://img.shields.io/github/v/release/rxlee123/agent-ci-mcp-server)](https://github.com/rxlee123/agent-ci-mcp-server/releases)
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.rxlee123%2Fagent--ci--mcp--server-blue)](https://registry.modelcontextprotocol.io/v0.1/servers?search=agent-ci-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-rxlee123-agent-ci-mcp-server-bfa4571b/badge.svg)](https://www.tensorblock.co/mcp/servers/github-rxlee123-agent-ci-mcp-server-bfa4571b)
+
 
 A [Model Context Protocol](https://modelcontextprotocol.io) server with four offline CI checks for AI agents. It has no third-party dependencies and makes no network calls. The same input always gives the same output, so you can use it in CI or ask Claude, Cursor or VS Code to run it during a chat.
 
