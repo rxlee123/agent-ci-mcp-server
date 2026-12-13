@@ -1,0 +1,10 @@
+{
+  "k": 3,
+  "cases": [
+    {"id": "q-refund-window", "retrieved": ["doc-7", "doc-2", "doc-9"], "relevant": ["doc-2"]},
+    {"id": "q-shipping-eu", "retrieved": ["doc-4", "doc-5", "doc-1"], "relevant": ["doc-4", "doc-5"]},
+    {"id": "q-warranty", "retrieved": ["doc-3", "doc-8", "doc-6"], "relevant": ["doc-11"]},
+    {"id": "q-graded", "retrieved": ["a", "b", "c"], "relevance": {"a": 1, "b": 3, "z": 2}}
+  ],
+  "min_mrr": 0.5
+}

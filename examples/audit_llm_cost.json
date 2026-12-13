@@ -1,0 +1,14 @@
+{
+  "calls": [
+    {"model": "model-large", "input_tokens": 12000, "cached_input_tokens": 8000, "output_tokens": 800, "request_id": "r1", "attempt": 1},
+    {"model": "model-large", "input_tokens": 12000, "output_tokens": 0, "request_id": "r2", "attempt": 1, "status": "error"},
+    {"model": "model-large", "input_tokens": 12000, "output_tokens": 0, "request_id": "r2", "attempt": 2, "status": "error"},
+    {"model": "model-large", "input_tokens": 12000, "output_tokens": 900, "request_id": "r2", "attempt": 3},
+    {"model": "model-small", "input_tokens": 2000, "output_tokens": 300, "request_id": "r3", "attempt": 1}
+  ],
+  "pricing": {
+    "model-large": {"input_per_mtok": 3.0, "cached_input_per_mtok": 0.3, "output_per_mtok": 15.0},
+    "model-small": {"input_per_mtok": 0.25, "output_per_mtok": 1.25}
+  },
+  "retry_storm_threshold": 3
+}

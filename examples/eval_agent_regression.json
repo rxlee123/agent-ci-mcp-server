@@ -1,0 +1,16 @@
+{
+  "baseline": {"cases": [
+    {"id": "refund-policy", "passed": true, "cost_usd": 0.012, "latency_ms": 1800},
+    {"id": "order-status", "passed": true, "cost_usd": 0.010, "latency_ms": 1500},
+    {"id": "escalate-angry", "passed": false, "cost_usd": 0.015, "latency_ms": 2600},
+    {"id": "cancel-sub", "passed": true, "cost_usd": 0.011, "latency_ms": 1700}
+  ]},
+  "candidate": {"cases": [
+    {"id": "refund-policy", "passed": true, "cost_usd": 0.013, "latency_ms": 1900},
+    {"id": "order-status", "passed": false, "cost_usd": 0.014, "latency_ms": 3100},
+    {"id": "escalate-angry", "passed": true, "cost_usd": 0.016, "latency_ms": 2400},
+    {"id": "cancel-sub", "passed": true, "cost_usd": 0.012, "latency_ms": 1600}
+  ]},
+  "max_pass_rate_drop": 0.0,
+  "max_cost_increase_pct": 10
+}

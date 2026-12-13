@@ -1,0 +1,11 @@
+# Smithery configuration: https://smithery.ai/docs/config#smitheryyaml
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties: {}
+  commandFunction: |-
+    (config) => ({ command: 'agent-ci-mcp', args: [] })
+build:
+  dockerfile: Dockerfile
+  dockerBuildPath: .

@@ -1,0 +1,10 @@
+{
+  "baseline": {"tools": [
+    {"name": "search_docs", "description": "Search docs", "inputSchema": {"type": "object", "properties": {"query": {"type": "string", "description": "Query"}, "limit": {"type": "integer", "description": "Max hits"}}, "required": ["query"]}},
+    {"name": "get_doc", "description": "Fetch a doc", "inputSchema": {"type": "object", "properties": {"id": {"type": "string", "description": "Doc id"}}, "required": ["id"]}}
+  ]},
+  "manifest": {"tools": [
+    {"name": "search_docs", "description": "Search docs", "inputSchema": {"type": "object", "properties": {"query": {"type": "string", "description": "Query"}, "limit": {"type": "string", "description": "Max hits"}, "tenant": {"type": "string", "description": "Tenant"}}, "required": ["query", "tenant"]}},
+    {"name": "summarize", "inputSchema": {"type": "object", "properties": {"text": {"type": "string"}}, "required": ["text", "style"]}}
+  ]}
+}
