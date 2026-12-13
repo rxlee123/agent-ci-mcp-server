@@ -21,13 +21,14 @@ Requires Python 3.10+.
 
 ```bash
 pipx install git+https://github.com/rxlee123/agent-ci-mcp-server@v1.0.0
-# or: uvx --from git+https://github.com/rxlee123/agent-ci-mcp-server agent-ci-mcp
+# or: uvx --from git+https://github.com/rxlee123/agent-ci-mcp-server@v1.0.0 agent-ci-mcp
 ```
 
 Docker:
 
 ```bash
 docker build -t agent-ci-mcp https://github.com/rxlee123/agent-ci-mcp-server.git#v1.0.0
+docker run --rm -i agent-ci-mcp
 ```
 
 ## Client setup
@@ -62,18 +63,27 @@ If you installed with `pipx`, use `"command": "agent-ci-mcp"` and `"args": []`. 
 
 ## Examples
 
-`examples/` holds one ready-to-use arguments file per tool. Run one over stdio without a client:
+From a checkout of this repository, run the following after installing `agent-ci-mcp`. It sends the MCP handshake and a retrieval check over stdio, using the same example data as the integration tests.
 
 ```bash
-python - <<'PY' | agent-ci-mcp
+python3 - <<'PY' | agent-ci-mcp
 import json
-args = json.load(open("examples/score_rag_retrieval.json"))
-print(json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
-                  "params": {"name": "score_rag_retrieval", "arguments": args}}))
+def send(**message):
+    print(json.dumps({"jsonrpc": "2.0", **message}))
+
+send(id=1, method="initialize", params={
+    "protocolVersion": "2025-06-18", "capabilities": {},
+    "clientInfo": {"name": "example", "version": "1"},
+})
+send(method="notifications/initialized")
+with open("examples/score_rag_retrieval.json") as f:
+    send(id=2, method="tools/call", params={
+        "name": "score_rag_retrieval", "arguments": json.load(f),
+    })
 PY
 ```
 
-In a chat you can say: *"Run eval_agent_regression on baseline.json and candidate.json and tell me which cases regressed."*
+In the second response, `result.structuredContent` shows `status: "pass"`, `metrics.mrr: 0.625` and one zero-hit query, `q-warranty`. A valid check can also return `status: "fail"` with `isError: false`: the data failed a gate, not the tool call. See [`examples/`](examples/) for arguments for all four tools.
 
 ## Protocol
 
@@ -82,16 +92,20 @@ The server uses newline-delimited JSON-RPC 2.0 over stdio. It implements `initia
 ## Development
 
 ```bash
-python -m pip install -e ".[test]"
-python -m pytest -q
+python3 -m pip install -e ".[test]"
+python3 -m pytest -q
 ```
 
 ## Links and disclosure
 
-This project is maintained by RannyX, an independent studio. It is MIT-licensed and free to use. The maintainer also sells related tools. That is the only commercial tie, and you do not need it to use this server.
+RannyX maintains this free, MIT-licensed server and sells the optional kits below. No purchase, account or API key is required. You can also try [RannyX's free browser tools](https://rxlee123.github.io/).
 
-- Studio site and free browser tools: https://rxlee123.github.io/
-- Paid: the Complete 5-in-1 Suite ($39) on Gumroad: https://rxlee3.gumroad.com/l/qklfjg
+The [AI Agent & MCP Engineering Suite ($39)](https://rxlee3.gumroad.com/l/qklfjg) includes all five kits. Individual kits on Gumroad:
+
+- Agent regression testing: [AgentEval CI](https://rxlee3.gumroad.com/l/zslfej)
+- Cost analysis: [LLM Cost & Retry-Storm Profiler](https://rxlee3.gumroad.com/l/qnrdk)
+- Retrieval scoring: [RAG & Chunking Eval](https://rxlee3.gumroad.com/l/svysul)
+- MCP development: [MCP Guard & Eval](https://rxlee3.gumroad.com/l/qbytca) and [MCP Server Production Starter Kit](https://rxlee3.gumroad.com/l/cjxqmp)
 
 ## License
 
