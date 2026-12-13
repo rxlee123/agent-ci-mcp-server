@@ -1,0 +1,36 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.rxlee123/agent-ci-mcp-server",
+  "title": "Agent CI MCP Server",
+  "description": "Evaluate agent regressions, audit LLM costs, score RAG retrieval, and lint MCP manifests.",
+  "repository": {
+    "url": "https://github.com/rxlee123/agent-ci-mcp-server",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/rxlee123/agent-ci-mcp-server:1.0.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "runtimeHint": "docker",
+      "runtimeArguments": [
+        {
+          "type": "positional",
+          "value": "run",
+          "valueHint": "docker-subcommand"
+        },
+        {
+          "type": "named",
+          "name": "--rm"
+        },
+        {
+          "type": "named",
+          "name": "-i"
+        }
+      ]
+    }
+  ]
+}
