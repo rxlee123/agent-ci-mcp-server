@@ -22,6 +22,12 @@ docker run -i --rm ghcr.io/rxlee123/agent-ci-mcp-server:1.0.0
 
 All tools are read-only and idempotent. You pass the data inline as JSON arguments.
 
+## Glama listing
+
+[![rxlee123/agent-ci-mcp-server MCP server](https://glama.ai/mcp/servers/rxlee123/agent-ci-mcp-server/badges/score.svg)](https://glama.ai/mcp/servers/rxlee123/agent-ci-mcp-server)
+
+Deploy or inspect the server from its Glama listing, or try it without installing anything in the [MCP Inspector](https://glama.ai/mcp/inspector).
+
 ## Install
 
 The published OCI image is the fastest path and is the artifact the Official MCP Registry resolves to:
