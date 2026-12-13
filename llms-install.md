@@ -9,7 +9,7 @@ Add this server to Cline's MCP settings (`cline_mcp_settings.json`):
   "mcpServers": {
     "agent-ci": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "ghcr.io/rxlee123/agent-ci-mcp-server:1.0.2"]
+      "args": ["run", "-i", "--rm", "ghcr.io/rxlee123/agent-ci-mcp-server:1.0.3"]
     }
   }
 }

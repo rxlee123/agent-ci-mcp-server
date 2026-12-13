@@ -33,6 +33,7 @@ def percentile(values: list[float], pct: float) -> float | None:
 # ---------------------------------------------------------------------------
 
 _CASE_SCHEMA = {
+    "description": "One evaluation result with an ID unique within the run.",
     "type": "object",
     "properties": {
         "id": {"type": "string", "minLength": 1, "description": "Stable case identifier."},
@@ -153,14 +154,15 @@ AUDIT_LLM_COST_SCHEMA = {
         "calls": {
             "type": "array",
             "minItems": 1,
-            "description": "LLM API call trace records, one per HTTP attempt.",
+            "description": "Token usage for every HTTP attempt, including retries and failures.",
             "items": {
+                "description": "One attempt. Reuse request_id across retries of the same request.",
                 "type": "object",
                 "properties": {
-                    "model": {"type": "string", "minLength": 1},
+                    "model": {"type": "string", "minLength": 1, "description": "Exact pricing key. Unknown models appear in unpriced_models and add no cost."},
                     "input_tokens": {"type": "integer", "minimum": 0, "description": "Prompt tokens, including cached tokens."},
-                    "output_tokens": {"type": "integer", "minimum": 0},
-                    "cached_input_tokens": {"type": "integer", "minimum": 0, "description": "Portion of input_tokens served from prompt cache."},
+                    "output_tokens": {"type": "integer", "minimum": 0, "description": "Generated token count billed at the output rate."},
+                    "cached_input_tokens": {"type": "integer", "minimum": 0, "description": "Cached token count from 0 through input_tokens. Defaults to 0."},
                     "request_id": {"type": "string", "description": "Logical request id shared by retries of the same request."},
                     "attempt": {"type": "integer", "minimum": 1, "description": "1 for the first try, 2+ for retries."},
                     "status": {"type": "string", "enum": ["ok", "error"], "description": "Outcome of this attempt. Default ok."},
@@ -174,11 +176,12 @@ AUDIT_LLM_COST_SCHEMA = {
             "minProperties": 1,
             "description": "USD prices per 1M tokens keyed by model name. Use your provider's current price sheet.",
             "additionalProperties": {
+                "description": "Rates for one model in USD per million tokens.",
                 "type": "object",
                 "properties": {
-                    "input_per_mtok": {"type": "number", "minimum": 0},
-                    "output_per_mtok": {"type": "number", "minimum": 0},
-                    "cached_input_per_mtok": {"type": "number", "minimum": 0},
+                    "input_per_mtok": {"type": "number", "minimum": 0, "description": "USD per million uncached input tokens."},
+                    "output_per_mtok": {"type": "number", "minimum": 0, "description": "USD per million generated tokens."},
+                    "cached_input_per_mtok": {"type": "number", "minimum": 0, "description": "USD per million cached input tokens. Defaults to input_per_mtok."},
                 },
                 "required": ["input_per_mtok", "output_per_mtok"],
                 "additionalProperties": False,
@@ -295,15 +298,16 @@ SCORE_RAG_RETRIEVAL_SCHEMA = {
             "minItems": 1,
             "description": "Retrieval evaluation cases.",
             "items": {
+                "description": "One query with a unique ID, ranked results and at least one relevant document.",
                 "type": "object",
                 "properties": {
                     "id": {"type": "string", "minLength": 1, "description": "Query identifier."},
-                    "retrieved": {"type": "array", "items": {"type": "string"}, "description": "Ranked document ids returned by the retriever."},
-                    "relevant": {"type": "array", "items": {"type": "string"}, "description": "Relevant document ids (binary relevance)."},
+                    "retrieved": {"type": "array", "items": {"type": "string", "description": "Document ID in rank order."}, "description": "Ranked document ids returned by the retriever."},
+                    "relevant": {"type": "array", "items": {"type": "string", "description": "Ground-truth document ID."}, "description": "Relevant document ids (binary relevance)."},
                     "relevance": {
                         "type": "object",
                         "description": "Graded relevance: document id -> grade (> 0). Overrides 'relevant'.",
-                        "additionalProperties": {"type": "number", "minimum": 0},
+                        "additionalProperties": {"type": "number", "minimum": 0, "description": "Relevance grade for one document. Zero means irrelevant."},
                     },
                 },
                 "required": ["id", "retrieved"],
@@ -573,8 +577,10 @@ TOOLS: dict[str, dict[str, Any]] = {
     "audit_llm_cost": {
         "title": "LLM cost & retry audit",
         "description": (
-            "Audit LLM API call traces: per-model USD cost from your price sheet, prompt-cache "
-            "savings, retry ratio, retry waste and retry-storm waste in USD."
+            "Audit token usage across calls using model pricing in USD per million tokens. "
+            "Returns total_cost_usd, per-model costs, cache savings, retry waste and storms. "
+            "The caller sets the USD budget and fails CI if total_cost_usd exceeds it or "
+            "unpriced_models is nonempty. This report has no status verdict."
         ),
         "inputSchema": AUDIT_LLM_COST_SCHEMA,
         "handler": audit_llm_cost,
@@ -599,5 +605,43 @@ TOOLS: dict[str, dict[str, Any]] = {
         "handler": lint_mcp_manifest,
     },
 }
+
+
+def _document_example(schema: dict, value: Any) -> None:
+    """Keep nested examples consistent with the runnable tools/call arguments."""
+    schema["examples"] = [value]
+    for key, child in schema.get("properties", {}).items():
+        _document_example(child, value[key])
+    if "items" in schema:
+        _document_example(schema["items"], value[0])
+    extra = schema.get("additionalProperties")
+    if isinstance(extra, dict):
+        _document_example(extra, next(iter(value.values())))
+
+
+_run = {"cases": [{"id": "refund", "passed": True, "cost_usd": 0.01, "latency_ms": 250}]}
+_document_example(EVAL_AGENT_REGRESSION_SCHEMA, {
+    "baseline": _run, "candidate": _run, "max_pass_rate_drop": 0.02,
+    "max_cost_increase_pct": 10, "max_p95_latency_ms": 500,
+})
+_document_example(AUDIT_LLM_COST_SCHEMA, {
+    "calls": [{
+        "model": "demo", "input_tokens": 1000, "cached_input_tokens": 200,
+        "output_tokens": 100, "request_id": "refund", "attempt": 1, "status": "ok",
+    }],
+    "pricing": {"demo": {"input_per_mtok": 2, "cached_input_per_mtok": 1, "output_per_mtok": 4}},
+    "retry_storm_threshold": 3,
+})
+_document_example(SCORE_RAG_RETRIEVAL_SCHEMA, {
+    "cases": [{"id": "refund", "retrieved": ["policy"], "relevant": ["policy"], "relevance": {"policy": 2}}],
+    "k": 5, "min_recall": 0.8, "min_mrr": 0.7, "min_ndcg": 0.8,
+})
+_manifest = {"tools": [{
+    "name": "refund_policy", "description": "Read the refund policy.",
+    "inputSchema": {"type": "object", "properties": {}},
+}]}
+_document_example(LINT_MCP_MANIFEST_SCHEMA, {
+    "manifest": _manifest, "baseline": _manifest, "fail_on_warnings": False,
+})
 
 Handler = Callable[[dict], dict]

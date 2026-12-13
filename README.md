@@ -12,7 +12,7 @@ A [Model Context Protocol](https://modelcontextprotocol.io) server with four off
 **Listed in the Official MCP Registry** as [`io.github.rxlee123/agent-ci-mcp-server`](https://registry.modelcontextprotocol.io/v0.1/servers?search=agent-ci-mcp) — install it in one command, no account, build step or API key:
 
 ```bash
-docker run -i --rm ghcr.io/rxlee123/agent-ci-mcp-server:1.0.2
+docker run -i --rm ghcr.io/rxlee123/agent-ci-mcp-server:1.0.3
 ```
 
 | Tool | What it does |
@@ -35,20 +35,20 @@ Deploy or inspect the server from its Glama listing, or try it without installin
 The published OCI image is the fastest path and is the artifact the Official MCP Registry resolves to:
 
 ```bash
-docker run -i --rm ghcr.io/rxlee123/agent-ci-mcp-server:1.0.2
+docker run -i --rm ghcr.io/rxlee123/agent-ci-mcp-server:1.0.3
 ```
 
 Requires Python 3.10+ for the source installs:
 
 ```bash
-pipx install git+https://github.com/rxlee123/agent-ci-mcp-server@v1.0.2
-# or: uvx --from git+https://github.com/rxlee123/agent-ci-mcp-server@v1.0.2 agent-ci-mcp
+pipx install git+https://github.com/rxlee123/agent-ci-mcp-server@v1.0.3
+# or: uvx --from git+https://github.com/rxlee123/agent-ci-mcp-server@v1.0.3 agent-ci-mcp
 ```
 
 Build the image yourself:
 
 ```bash
-docker build -t agent-ci-mcp https://github.com/rxlee123/agent-ci-mcp-server.git#v1.0.2
+docker build -t agent-ci-mcp https://github.com/rxlee123/agent-ci-mcp-server.git#v1.0.3
 docker run --rm -i agent-ci-mcp
 ```
 
@@ -63,7 +63,7 @@ Paste one of these blocks. Each one runs the published `ghcr.io` image, so there
   "mcpServers": {
     "agent-ci": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "ghcr.io/rxlee123/agent-ci-mcp-server:1.0.2"]
+      "args": ["run", "-i", "--rm", "ghcr.io/rxlee123/agent-ci-mcp-server:1.0.3"]
     }
   }
 }
@@ -76,7 +76,7 @@ Paste one of these blocks. Each one runs the published `ghcr.io` image, so there
   "mcpServers": {
     "agent-ci": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "ghcr.io/rxlee123/agent-ci-mcp-server:1.0.2"]
+      "args": ["run", "-i", "--rm", "ghcr.io/rxlee123/agent-ci-mcp-server:1.0.3"]
     }
   }
 }
@@ -90,13 +90,13 @@ Paste one of these blocks. Each one runs the published `ghcr.io` image, so there
     "agent-ci": {
       "type": "stdio",
       "command": "docker",
-      "args": ["run", "-i", "--rm", "ghcr.io/rxlee123/agent-ci-mcp-server:1.0.2"]
+      "args": ["run", "-i", "--rm", "ghcr.io/rxlee123/agent-ci-mcp-server:1.0.3"]
     }
   }
 }
 ```
 
-Windsurf uses the same `mcpServers` block as Claude Desktop in `~/.codeium/windsurf/mcp_config.json`. If you installed from source instead, swap `command`/`args` for `"command": "uvx"` and `"args": ["--from", "git+https://github.com/rxlee123/agent-ci-mcp-server@v1.0.2", "agent-ci-mcp"]`, or `"command": "agent-ci-mcp"` with `"args": []` for a `pipx` install.
+Windsurf uses the same `mcpServers` block as Claude Desktop in `~/.codeium/windsurf/mcp_config.json`. If you installed from source instead, swap `command`/`args` for `"command": "uvx"` and `"args": ["--from", "git+https://github.com/rxlee123/agent-ci-mcp-server@v1.0.3", "agent-ci-mcp"]`, or `"command": "agent-ci-mcp"` with `"args": []` for a `pipx` install.
 
 ## Examples
 
@@ -121,6 +121,52 @@ PY
 ```
 
 In the second response, `result.structuredContent` shows `status: "pass"`, `metrics.mrr: 0.625` and one zero-hit query, `q-warranty`. A valid check can also return `status: "fail"` with `isError: false`: the data failed a gate, not the tool call. See [`examples/`](examples/) for arguments for all four tools.
+
+### Combine all four checks in CI
+
+Each `tools/list` entry includes runnable `inputSchema.examples[0]` arguments. The script below runs them against the installed server. In CI, replace those arguments with your own runs, trace, retrieval cases and manifest. Set thresholds and the USD budget in your pipeline.
+
+- `eval_agent_regression` fails on regressed cases or exceeded pass-rate, cost-growth or latency limits.
+- `score_rag_retrieval` fails when a configured mean metric falls below its minimum.
+- `lint_mcp_manifest` fails on errors, breaking changes against the baseline, or warnings when `fail_on_warnings` is true.
+- `audit_llm_cost` returns a report without `status`. The example blocks release if any model lacks pricing or the reported total exceeds the budget. Equality passes. Retry storms are diagnostic.
+
+Send usage in `calls` and rates in `pricing`. Keep `budget_usd` in the caller. For each attempt, multiply uncached input, cached input and output token counts by their respective USD-per-million rates, then divide the sum by one million. In the example, `(800 × 2 + 200 × 1 + 100 × 4) / 1,000,000` costs **$0.0022**. The total includes retries. Subtracting retry waste or cache savings again would understate spend.
+
+```bash
+python3 - <<'PY'
+import json, subprocess
+
+budget_usd = 0.01
+with subprocess.Popen(['agent-ci-mcp'], text=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as server:
+    def send(method, params, request_id=None):
+        msg = dict(jsonrpc='2.0', method=method, params=params)
+        if request_id is not None:
+            msg['id'] = request_id
+        print(json.dumps(msg), file=server.stdin, flush=True)
+        if request_id is not None:
+            return json.loads(server.stdout.readline())['result']  # RPC errors stop the build
+
+    send('initialize', dict(protocolVersion='2025-06-18', capabilities={},
+                            clientInfo=dict(name='ci', version='1')), 1)
+    send('notifications/initialized', {})
+    results = {}
+    for i, tool in enumerate(send('tools/list', {}, 2)['tools'], 3):
+        name = tool['name']
+        args = tool['inputSchema']['examples'][0]
+        result = send('tools/call', dict(name=name, arguments=args), i)
+        if result['isError']:
+            raise SystemExit(result['content'][0]['text'])
+        results[name] = result['structuredContent']
+    server.stdin.close()
+
+cost = results['audit_llm_cost']
+checks = ['eval_agent_regression', 'score_rag_retrieval', 'lint_mcp_manifest']
+passed = all(results[name]['status'] == 'pass' for name in checks)
+within_budget = cost['unpriced_models'] == [] and cost['total_cost_usd'] <= budget_usd
+raise SystemExit(0 if passed and within_budget else 1)
+PY
+```
 
 ## Protocol
 
