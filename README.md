@@ -172,6 +172,8 @@ PY
 
 The server uses newline-delimited JSON-RPC 2.0 over stdio. It implements `initialize`, `notifications/initialized`, `ping`, `tools/list` and `tools/call`, and accepts protocol versions `2025-11-25`, `2025-06-18`, `2025-03-26` and `2024-11-05`. Tool results include `structuredContent` and a JSON text block. Invalid arguments return `isError: true` with the schema errors, and an unknown tool returns JSON-RPC error `-32602`.
 
+Check a saved stdio exchange for unmatched IDs and malformed errors in the [MCP JSON-RPC Debugger](https://rxlee123.github.io/tools/mcp-jsonrpc-debugger.html) or [lint the JSONL trace in CI with Python](https://gist.github.com/rxlee123/b56d9a56025f1196ecb3f33c78b92141).
+
 ## Development
 
 ```bash
