@@ -54,6 +54,8 @@ docker run --rm -i agent-ci-mcp
 
 ## Client setup
 
+To configure multiple servers at once, select `agent-ci` and your other servers in the [MCP Multi-Client Config Generator](https://rxlee123.github.io/tools/mcp-client-config-generator.html), then copy the JSON for your client.
+
 Paste one of these blocks. Each one runs the published `ghcr.io` image, so there is nothing to install.
 
 **Claude Desktop**: `claude_desktop_config.json`
