@@ -203,6 +203,7 @@ Optional kits on Gumroad:
 
 - **[MCP Guard & Eval ($15)](https://rxlee3.gumroad.com/l/qbytca)** — manifest linter config, breaking-drift baselines and a CI gate for MCP servers.
 - **[AI Agent & MCP Engineering Suite ($39)](https://rxlee3.gumroad.com/l/qklfjg)** — all five kits in one bundle.
+- **[7-in-1 All-Access Suite ($49)](https://rxlee3.gumroad.com/l/memccg)** — adds AgentTrace and PromptDiff. Save $80 compared with buying all seven kits separately.
 
 Individual kits:
 
