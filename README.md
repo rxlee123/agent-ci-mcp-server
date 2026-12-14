@@ -202,6 +202,7 @@ All seven, plus the purchase-free guides, are indexed at **[rxlee123.github.io/t
 To review the examples and parameter descriptions exposed by `tools/list`, use the [MCP TDQS Scorer](https://rxlee123.github.io/tools/mcp-tdqs-scorer.html) in your browser or run the [offline Python audit](https://gist.github.com/rxlee123/2a8983b7045db001c60e654a8358eb1c) on saved JSON.
 
 Before increasing CI parallelism, estimate MCP worker demand with [mcp_concurrency_audit.py](https://gist.github.com/rxlee123/141a40d74fc64af9a9d3bf39735cdded).
+Compare worker limits in the [MCP Concurrency & Timeout Planner](https://rxlee123.github.io/tools/mcp-latency-concurrency-planner.html).
 
 Optional kits on Gumroad:
 
