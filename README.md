@@ -195,6 +195,8 @@ RannyX maintains this free, MIT-licensed server and sells the optional kits belo
 
 All seven, plus the purchase-free guides, are indexed at **[rxlee123.github.io/tools](https://rxlee123.github.io/tools/)**.
 
+To review the examples and parameter descriptions exposed by `tools/list`, use the [MCP TDQS Scorer](https://rxlee123.github.io/tools/mcp-tdqs-scorer.html) in your browser or run the [offline Python audit](https://gist.github.com/rxlee123/2a8983b7045db001c60e654a8358eb1c) on saved JSON.
+
 Optional kits on Gumroad:
 
 - **[MCP Guard & Eval ($15)](https://rxlee3.gumroad.com/l/qbytca)** — manifest linter config, breaking-drift baselines and a CI gate for MCP servers.
