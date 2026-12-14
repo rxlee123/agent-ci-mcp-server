@@ -24,6 +24,7 @@ test = ["pytest>=8"]
 [project.urls]
 Homepage = "https://rxlee123.github.io/"
 Repository = "https://github.com/rxlee123/agent-ci-mcp-server"
+Documentation = "https://github.com/rxlee123/agent-ci-mcp-server#readme"
 
 [project.scripts]
 agent-ci-mcp = "agent_ci_mcp.server:main"
